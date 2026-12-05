@@ -497,6 +497,26 @@
         .adv-text { font-size: .94rem; min-height: 3.3em; }
         .adv-narr { font-size: .9rem; }
         .adv-stage { font-size: .95rem; }
+        /* スマホ縦持ちの会話シーンのバランス調整:
+           既定レイアウトではステージ領域が画面の高さいっぱいに
+           伸び、正方形イラストが「幅いっぱい=小さい」まま下端に
+           寄るので、上半分が大きく空いてキャラが小さく見えた。
+           縦持ちでは (1) シーン全体 (見出し+イラスト+会話窓) を
+           ひとまとまりとして縦中央に寄せ、(2) ステージ領域の
+           高さを画面幅基準に抑え、(3) イラストは高さ基準で
+           大きく表示し、左右を外側に寄せて中央で少しだけ
+           重なる対峙構図にする */
+        #storyTalkScreen .adv-wrap { justify-content: center; }
+        #storyTalkScreen .adv-stage-area {
+          flex: 0 0 auto; height: min(54vw, 34dvh); padding-top: 12px;
+        }
+        #storyTalkScreen .adv-char img,
+        .adv-stage-area.fixed .adv-char img {
+          height: 100%; width: auto; max-width: none;
+        }
+        #storyTalkScreen .adv-char.me, .adv-stage-area.fixed .adv-char.me { justify-content: flex-start; }
+        #storyTalkScreen .adv-char.opp, .adv-stage-area.fixed .adv-char.opp { justify-content: flex-end; }
+        .adv-stage-area.fixed { height: min(30dvh, 60vw); }
       }
       .story-avatar {
         width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
@@ -4614,22 +4634,27 @@
          自己紹介ネタ、クリア済みステージの再戦は短い再戦挨拶)。
          詳細は STORY_REL_SPECIAL 以降の関係性セクションを参照。
          ========================================================= */
+      /* STORY_ME_TALK の添字: 0 = 相手の第一声 (挑戦・挨拶) への
+         受け答え、1 = 中盤の掛け合いへの返し、2 = 開戦直前の決め台詞。
+         0 を null のままにすると storyResolveLines が汎用の待機
+         セリフ (standby) に落としてしまい、相手の発言に噛み合わない
+         独り言のような返事になるので、全キャラ必ず実文を入れる */
       var STORY_ME_TALK = {
-        arle: [null, 'へへーん、言ったな！わたしの連鎖、よーく見てて！', 'よーし！ぜったい勝つよ！'],
-        mick: [null, 'わあ、すごそうだね！でもぼくだって負けないよ！', 'いくよ！ぼくたちの力、見せてあげる！'],
-        donald: [null, 'なんだってー！ぼくの方が強いぞ！', 'いくぞー！ぜったい勝つぞ！'],
-        charizard: [null, 'グオオオ！いいだろう、相手になる！', '燃えてきたぞ…！全力でいく！'],
-        pikachu: [null, 'ピカピカ！（目がキラキラしている）', 'ピッカチュウ！（気合十分だ）'],
-        mewtwo: [null, 'ふん、退屈しのぎにはなるか', 'いくぞ。私の力、思い知るがいい'],
-        mario: [null, 'おっ、やる気だね！ボクも負けないよ！', 'よーし！レッツゴー！'],
-        luigi: [null, 'ぼ、ぼくも負けないよ…！がんばるんだ…！', 'や、やってやるぞー！'],
-        bowser: [null, 'ガハハ！誰もワガハイには勝てん！', 'いくぞ！全力で叩きのめす！'],
-        peach: [null, 'あら、素敵。わたくしも本気でまいりますわ', 'いきますわよ！負けませんわ！'],
-        samus: [null, '……いいだろう。任務として相手をする', '行くわ。容赦はしない'],
-        link: [null, '……！（剣を構えた）', 'いくぞ！（盾を構えて頷いた）'],
-        fox: [null, 'ほう、やるな。だが俺も負けん！', '行くぞ！フォックスに続け！'],
-        purin: [null, 'ぷりん♪（やる気まんまんの顔だ）', 'ぷりーん♪（気合の歌声が響く）'],
-        lucario: [null, '波導は感じている…強い相手だ', '行くぞ！波導に導かれん！']
+        arle: ['わっ、勝負の挑戦だね！いいよ、受けて立つよ！', 'へへーん、言ったな！わたしの連鎖、よーく見てて！', 'よーし！ぜったい勝つよ！'],
+        mick: ['やあ！勝負の挑戦だね。いいよ、受けて立つよ！', 'わあ、すごそうだね！でもぼくだって負けないよ！', 'いくよ！ぼくたちの力、見せてあげる！'],
+        donald: ['わーっ、ぼくに勝負を挑むのか！いいよ、受けて立ってやる！', 'なんだってー！ぼくの方が強いぞ！', 'いくぞー！ぜったい勝つぞ！'],
+        charizard: ['グオオ！（勝負の挑戦だ。受けて立つ構えで吠えた）', 'グオオオ！いいだろう、相手になる！', '燃えてきたぞ…！全力でいく！'],
+        pikachu: ['ピカッ！（勝負の挑戦だ！受けて立つ気合十分だ）', 'ピカピカ！（目がキラキラしている）', 'ピッカチュウ！（気合十分だ）'],
+        mewtwo: ['ふん、私に挑むか。いいだろう、相手をしてやる', 'ふん、退屈しのぎにはなるか', 'いくぞ。私の力、思い知るがいい'],
+        mario: ['やあ！勝負の挑戦だね。いいよ、受けて立つよ！', 'おっ、やる気だね！ボクも負けないよ！', 'よーし！レッツゴー！'],
+        luigi: ['ぼ、ぼくに勝負を挑むの…？う、うん…受けて立つよ…！', 'ぼ、ぼくも負けないよ…！がんばるんだ…！', 'や、やってやるぞー！'],
+        bowser: ['ガハハ！ワガハイに挑むとはいい度胸だ。相手をしてやるわ！', 'ガハハ！誰もワガハイには勝てん！', 'いくぞ！全力で叩きのめす！'],
+        peach: ['あら、勝負の挑戦ですわね。いいですわよ、受けて立ちますわ', 'あら、素敵。わたくしも本気でまいりますわ', 'いきますわよ！負けませんわ！'],
+        samus: ['…勝負の挑戦か。いいだろう、受けよう', '……いいだろう。任務として相手をする', '行くわ。容赦はしない'],
+        link: ['……！（勝負の挑戦に、静かに頷いて剣を置いた）', '……！（剣を構えた）', 'いくぞ！（盾を構えて頷いた）'],
+        fox: ['勝負の挑戦か。いいだろう、受けて立つ！', 'ほう、やるな。だが俺も負けん！', '行くぞ！フォックスに続け！'],
+        purin: ['ぷりーん♪（勝負の挑戦に、やる気の歌声で応えた）', 'ぷりん♪（やる気まんまんの顔だ）', 'ぷりーん♪（気合の歌声が響く）'],
+        lucario: ['勝負の挑戦か。波導が高まる…いいだろう、受けよう', '波導は感じている…強い相手だ', '行くぞ！波導に導かれん！']
       };
       /* talk の並び: {w:'narr'} ナレーション / {w:'opp'} 相手 /
          {w:'me', t:n} プレイヤー (STORY_ME_TALK の n 番) */
@@ -5037,6 +5062,12 @@
       /* ミラーマッチ (同じキャラ同士): 本物決めの掛け合い。
          o1/m1/o2/m2 が talk、aO/aM が after の相手/自分のセリフ */
       var STORY_REL_MIRROR = {
+        arle: { o1: 'わっ！わたしがもう一人いる！？どうなってるの！？', m1: 'こ、こっちもびっくりだよ！そっちこそ誰なの！？', o2: '本物のアルルは一人で十分！ぷよ勝負で決めよう！', m2: '望むところだ！本物のアルルはわたしだって見せてやる！', aO: 'ま、負けた…そっちが本物…かも…', aM: 'やった！本物のアルルはわたしだ！' },
+        mick: { o1: 'わーっ！ぼくがもう一人いる！？いったいどうなってるんだい！？', m1: 'ぼ、ぼくもびっくりだよ！そっちこそ誰なんだい！？', o2: '本物のミッキーは一人で十分だ！ぷよ勝負で決めよう！', m2: '望むところだ！本物はぼくだって証明してやる！', aO: 'ま、負けた…そっちが本物…かも…', aM: 'やった！本物のミッキーはぼくだ！' },
+        charizard: { o1: 'グオオッ！？（自分がもう一人いて、翼を広げて警戒している）', m1: 'グオッ！？（こっちも驚いて吠えた）', o2: 'グオオオ！（本物はどっちか、勝負で決める構えだ）', m2: 'グオオオ！（本物の炎を見せつける構えだ）', aO: 'グオ…（あっちが本物だったか…）', aM: 'グオオオ！（本物の勝利の咆哮だ）' },
+        mewtwo: { o1: '…私がもう一人。遺伝子のコピーか…ありえない話だ', m1: '…こちらも同じ疑問だ。だが、本物のミュウツーは一人で十分', o2: '勝負で決着をつける。偽物は消え去るのみだ', m2: 'ああ、全力で来い。本物を見せてやる', aO: '…認めよう。そちらが本物のミュウツーだ', aM: '当然だ。本物は私だ' },
+        peach: { o1: 'まあ！わたくしがもう一人…！？どういうことですの！？', m1: 'こ、こちらも驚いていますわ…！そちらこそ、どなたですの！？', o2: '本物のピーチは一人で十分ですわ。ぷよ勝負で決めましょう', m2: '望むところですわ。本物はわたくしだと証明しますわ', aO: 'まいりましたわ…そちらが本物でしたのね…', aM: 'ふふ、本物のピーチはわたくしですわ' },
+        lucario: { o1: '波導が…二つある！？私がもう一人いるというのか…', m1: 'こちらの波導も乱れている…。だが、本物のルカリオは一人だ', o2: 'ぷよ勝負で本物を決める。波導に導かれん！', m2: '望むところだ。全力でいくぞ', aO: '…見事だ。そちらが本物のルカリオか…', aM: '本物は私だ。波導が証明している' },
         donald: { o1: 'わーっ！ぼくがもう一人いる！？鏡…じゃないよね！？', m1: 'ぼ、ぼくもびっくりだよ！そっちこそ誰なんだい！？', o2: 'ぼくは本物のドナルドだ！ぷよ勝負で本物を決めよう！', m2: '望むところだ！本物はぼくだって証明してやる！', aO: 'ま、負けた…そっちが本物…かも…', aM: 'やった！本物のドナルドはぼくだ！' },
         pikachu: { o1: 'ピカッ！？ピカピカ！？（自分がもう一人いて大混乱だ！）', m1: 'ピカッ！？（こっちもびっくりしている！）', o2: 'ピッカー！（本物はどっちか、ぷよ勝負で決める構えだ！）', m2: 'ピッカチュウ！（本物の気合を見せている）', aO: 'ピカァ…（あっちが本物だったか…）', aM: 'ピッカチュウ！（本物の勝利だ！）' },
         luigi: { o1: 'ひ、ひぃ！ぼ、ぼくがもう一人いる…！？お、おばけ…？', m1: 'ち、違うよ…ぼくもルイージだよ…こ、怖いのはこっちも同じだよ…', o2: 'ど、どっちが本物か、勝負で決めよう…逃げちゃダメだ、ぼく…', m2: 'う、うん…！本物のルイージは、ぼくだって証明する…！', aO: 'やっぱりそっちが本物だったんだね…', aM: 'や、やった…！本物のルイージはぼくだ…！' },
@@ -5057,7 +5088,10 @@
         fox: { o1: 'お前は…あの大乱闘で戦った相手だな。久しぶりだ', o2: '戦場は変われど勝負は勝負だ。あの頃の借り、ぷよで返させてもらう', aO: '見事だ。あの頃の腕は衰えていないな' },
         samus: { o1: '…久しぶりだな。あの大乱闘以来か', o2: '戦いの形は変われど、油断はしない。あの頃のように本気で来い', aO: '…悪くない。あの頃の感覚が蘇ったよ' },
         link: { o1: '……！（覚えている、という目だ。あの大乱闘で剣を交えた相手だ）', o2: '……（剣を置き、ぷよを構えた。今度はこの勝負で決着だ）', aO: '……（懐かしそうに微笑み、健闘をたたえた）' },
-        bowser: { o1: 'ガハハ！貴様、あの大乱闘で戦った相手ではないか！', o2: 'あの頃の決着はついていない。今度はぷよで白黒つけてやるわ！', aO: 'グヌヌ…あの頃から貴様には苦い思い出ばかりだ…！' }
+        bowser: { o1: 'ガハハ！貴様、あの大乱闘で戦った相手ではないか！', o2: 'あの頃の決着はついていない。今度はぷよで白黒つけてやるわ！', aO: 'グヌヌ…あの頃から貴様には苦い思い出ばかりだ…！' },
+        charizard: { o1: 'グオオ！（覚えている！あの大乱闘で戦った相手だ、と翼を広げた）', o2: 'グオオオ！（今度はぷよで勝負だ、と炎を燃え上がらせた）', aO: 'グオオ！（あの頃みたいに熱い勝負だった、と満足そうに吠えた）' },
+        lucario: { o1: '波導が覚えている…。あの大乱闘で戦った相手だな', o2: '戦場は変われど勝負は勝負だ。あの頃の借り、ぷよで返させてもらう', aO: '見事だ。あの頃の腕は衰えていないな' },
+        mewtwo: { o1: 'ふん、あの大乱闘で戦った相手か。久しぶりだな', o2: '戦いの形は変われど、私の力は変わらん。あの頃のように本気で来い', aO: '…悪くない。あの頃の感覚が蘇ったよ' }
       };
       var REL_ME_SMASH_1 = { w: 'me', t: '久しぶり！あの大乱闘で戦って以来だね。まさかぷよで再会するなんて！', nv: { pikachu: 'ピカッ！ピカピカ！（あの大会以来の再会に大喜びだ）', purin: 'ぷりーん♪（懐かしい相手に歌声も弾んでいる）', link: '……！（あの大会以来だ、と頷いた）', charizard: 'グオオ！（あの大会の相手に燃え上がった）', mewtwo: 'ふん、あの大乱闘以来か。懐かしさに浸る気はないがな', samus: '…ああ、あの大会以来だな。懐かしい顔だ', bowser: 'ガハハ！あの大乱闘以来だな！', luigi: 'あ、あの大会以来だね…ま、また戦うなんて…' } };
       var REL_ME_SMASH_2 = { w: 'me', t: 'あの頃みたいに全力で戦おう！今度はぷよ勝負だよ！', nv: { pikachu: 'ピッカチュウ！（全力勝負の合図だ）', purin: 'ぷりぷりーん！（全力の歌声だ）', link: '……！（全力で応じる構えだ）', charizard: 'グオオオ！（全力の咆哮だ）', mewtwo: '全力で来い。私も本気を出す', samus: '行くぞ。容赦はしない', bowser: '全力で叩きのめしてくれるわ！', luigi: 'が、がんばるよ…全力でいくよ…！' } };
@@ -5073,7 +5107,10 @@
         fox: { o1: '初対面だな。フォックス・マクラウドだ。お前の名前と目的を聞かせてもらおう', o2: 'なるほど、大会の挑戦者か。初めての相手だが、手加減はしないぞ', aO: '初対面ながら見事な腕だった。名前、覚えておこう' },
         samus: { o1: '…初対面だな。サムス・アラン。お前のことはデータベースにない', o2: '未知の相手か…。だが任務は任務だ。全力で相手をする', aO: '…初めての相手だったが、記録に値する実力だった' },
         link: { o1: '……（初めて見る相手に、警戒しつつも丁寧に会釈した）', o2: '……！（名乗る代わりに剣を置き、ぷよを構えた。勝負を受ける意思表示だ）', aO: '……（初めての相手に深く頷いた。名前は聞けなかったが、腕は覚えたようだ）' },
-        bowser: { o1: 'ガハハ！見かけない顔だな！ワガハイは大魔王クッパ様だ、覚えておけ！', o2: '初対面の相手を叩きのめすのも悪くない。ワガハイの怖さ、思い知るがいい！', aO: 'グヌヌ…初対面の貴様に負けるとは…。名前は覚えたぞ、次は勝つ！' }
+        bowser: { o1: 'ガハハ！見かけない顔だな！ワガハイは大魔王クッパ様だ、覚えておけ！', o2: '初対面の相手を叩きのめすのも悪くない。ワガハイの怖さ、思い知るがいい！', aO: 'グヌヌ…初対面の貴様に負けるとは…。名前は覚えたぞ、次は勝つ！' },
+        charizard: { o1: 'グオオ！（初めて見る相手に、興味深そうに吠えた）', o2: 'グオオオ！（名乗り代わりの咆哮だ。勝負を受けて立つ気だ）', aO: 'グオオ！（初めての相手との勝負を楽しめたようだ）' },
+        lucario: { o1: '初対面だな。ルカリオだ。お前の波導、見せてもらおう', o2: '初めての相手だが、波導は嘘をつかない。全力で相手をしよう', aO: '初対面ながら見事な腕だった。名前、覚えておこう' },
+        mewtwo: { o1: '…初めて見る顔だな。私はミュウツー。人間が作りし最強のポケモンだ', o2: '未知の相手か…。だが、強い者との戦いは嫌いではない。全力で来い', aO: '…初めての相手だったが、記録に値する実力だった' }
       };
       var REL_ME_FIRST_1 = { w: 'me', t: 'はじめまして！大会で優勝するために旅をしているんだ。あなたの名前を教えて！', nv: { pikachu: 'ピカピカ！（はじめまして、と挨拶している）', purin: 'ぷりーん♪（はじめましての歌声だ）', link: '……（丁寧に会釈して名乗った）', charizard: 'グオオ！（挨拶の咆哮だ）', mewtwo: '…初めて見る顔だな。名を名乗れ', samus: '…初対面だな。よろしく頼む', bowser: 'ガハハ！ワガハイが相手だ、光栄に思え！', luigi: 'は、初めまして…ぼ、ぼくも頑張ります…' } };
       var REL_ME_FIRST_2 = { w: 'me', t: '姿も世界も全然違うけど、ぷよ勝負なら分かり合えるはず。さあ、やろう！', nv: { pikachu: 'ピカッ！（ぷよ勝負への気合だ）', purin: 'ぷりん！（勝負への気合の歌声だ）', link: '……！（ぷよを構えた）', charizard: 'グオオオ！（勝負開始の咆哮だ）', mewtwo: '言葉より、勝負で語るがいい', samus: '勝負で分かり合おう', bowser: '勝負だ！逃げるなよ！', luigi: 'や、やってみせるよ…！' } };
@@ -5089,35 +5126,65 @@
         fox: 'また来たな。再戦か、望むところだ',
         samus: '…また来たか。再戦を受けよう',
         link: '……！（また来たか、と頷いて構えた）',
-        bowser: 'ガハハ！また来たか！今度こそ叩きのめしてくれるわ！'
+        bowser: 'ガハハ！また来たか！今度こそ叩きのめしてくれるわ！',
+        charizard: 'グオオ！（また来た！と再戦を喜ぶ咆哮だ）',
+        lucario: 'また来たな。再戦か、望むところだ',
+        mewtwo: '…また来たか。再戦を受けよう'
       };
       var REL_ME_REPLAY = { w: 'me', t: 'また来たよ！今度も勝たせてもらうね！', nv: { pikachu: 'ピカピカ！（再戦への気合だ）', purin: 'ぷりーん！（再戦への歌声だ）', link: '……！（再戦の構えだ）', charizard: 'グオオ！（再戦の咆哮だ）', mewtwo: 'ふん、何度でも相手をしてやる', samus: 'ああ、何度でも相手をしよう', bowser: 'ガハハ！何度でも勝ってやるわ！', luigi: 'ま、また頑張るよ…！' } };
-      /* ポケモン同士: 同郷の仲間意識。ミュウツーは高圧的だが一目置く */
+      /* ポケモン同士: 同郷の仲間意識。ミュウツーは高圧的だが一目置く。
+         相手側のセリフは相手ごとに用意する (以前はピカチュウ/プリン用
+         しかなく、リザードン・ルカリオ・ミュウツーが相手でもプリンの
+         歌声セリフを喋ってしまっていた)。o1m/o2m/aOm はプレイヤーが
+         ミュウツーのときの、圧に押され気味のバリアント */
+      var REL_POKE_OPP = {
+        pikachu: {
+          o1: 'ピカピカ！（同じポケモンの仲間に会えて嬉しそうだ！）', o2: 'ピッカー！（仲間だからこそ手加減なしだ、と構えた）', aO: 'ピカッ！ピカピカ！（仲間との勝負を楽しめたようだ）',
+          o1m: 'ピカッ！？（ミュウツーの圧に一瞬たじろいだ）', o2m: 'ピカピカッ！（格など関係ない、と頬を光らせた）', aOm: 'ピカァ…（格の違いを見せつけられたが、目が輝いている）'
+        },
+        charizard: {
+          o1: 'グオオ！（同じポケモンの仲間との勝負に燃え上がっている）', o2: 'グオオオ！（仲間でも全力だ、と翼を広げた）', aO: 'グオオ！（故郷の仲間とのいい勝負に満足の咆哮だ）',
+          o1m: 'グオッ！？（ミュウツーの気配に翼を広げて警戒している）', o2m: 'グオオオ！（格など関係ない、と炎を燃え上がらせた）', aOm: 'グオ…（格の違いを認め、静かに頭を下げた）'
+        },
+        purin: {
+          o1: 'ぷりーん♪（ポケモンの仲間を見つけてご機嫌な歌声だ）', o2: 'ぷりぷりーん！（仲間でも歌は本気モードだ）', aO: 'ぷりん♪（仲間との勝負に満足の歌声だ）',
+          o1m: 'ぷりっ！？（ミュウツーの気配に膨れて警戒している）', o2m: 'ぷりぷりーん！（歌で応戦する気満々だ）', aOm: 'ぷぅ…（膨れているが、どこか満足そうだ）'
+        },
+        lucario: {
+          o1: '同じポケモンの仲間か。波導が懐かしさで揺れている…', o2: '仲間だからこそ全力でいく。それが礼儀だ', aO: 'いい勝負だった。故郷の仲間との戦いは、いつも学びがある',
+          o1m: 'ミュウツーか…。波導が、その圧倒的な力を感じ取っている', o2m: '格の違いは波導で分かっている。だが、引く理由にはならない', aOm: '…見事だ。格の違い、波導で感じたよ'
+        },
+        mewtwo: {
+          o1: 'ふん、同じポケモンか。私に挑むとは、いい度胸だ', o2: '格の違いを思い知らせてやる。…だが、その眼つきは悪くない', aO: '…悪くない戦いだった。同郷の者として、その実力、認めてやろう',
+          o1m: 'ふん、同じポケモンか。私に挑むとは、いい度胸だ', o2m: '格の違いを思い知らせてやる。…だが、その眼つきは悪くない', aOm: '…悪くない戦いだった。同郷の者として、その実力、認めてやろう'
+        }
+      };
       function storyRelPokemon(meId, oppId, phase) {
-        var pika = oppId === 'pikachu';
+        var o = REL_POKE_OPP[oppId] || REL_POKE_OPP.pikachu;
+        var vsMewtwo = meId === 'mewtwo' && oppId !== 'mewtwo';
         if (phase === 'after') {
           if (meId === 'mewtwo') return [
-            { w: 'opp', t: pika ? 'ピカァ…（格の違いを見せつけられたが、目が輝いている）' : 'ぷぅ…（膨れているが、どこか満足そうだ）' },
+            { w: 'opp', t: o.aOm },
             { w: 'me', t: '悪くない戦いだった。同郷の者として、その実力、認めてやろう' }
           ];
           var am = { charizard: 'グオオ！（故郷の仲間とのいい勝負に満足している）', lucario: '故郷の仲間との戦いは、いつも学びがある。いい勝負だった', purin: 'ぷりん♪（仲間との勝負、楽しかったと歌っている）', pikachu: 'ピカピカ！（仲間との勝負、楽しかったと笑っている）' };
           return [
-            { w: 'opp', t: pika ? 'ピカッ！ピカピカ！（仲間との勝負を楽しめたようだ）' : 'ぷりん♪（仲間との勝負に満足の歌声だ）' },
+            { w: 'opp', t: o.aO },
             { w: 'me', t: am[meId] || 'いい勝負だった！' }
           ];
         }
         if (meId === 'mewtwo') return [
-          { w: 'opp', t: pika ? 'ピカッ！？（ミュウツーの圧に一瞬たじろいだ）' : 'ぷりっ！？（ミュウツーの気配に膨れて警戒している）' },
+          { w: 'opp', t: o.o1m },
           { w: 'me', t: 'ふん、同じポケモンか。私とお前では格が違う…と言いたいところだが、その眼つき、悪くない' },
-          { w: 'opp', t: pika ? 'ピカピカッ！（格など関係ない、と頬を光らせた）' : 'ぷりぷりーん！（歌で応戦する気満々だ）' },
+          { w: 'opp', t: o.o2m },
           { w: 'me', t: 'いいだろう。同郷のよしみだ、全力で相手をしてやる' }
         ];
         var m1 = { charizard: 'グオオ！（同じポケモンの仲間との勝負に燃え上がった）', lucario: '波導が懐かしさで揺れている…。同じ故郷の仲間との勝負は心地よいな', purin: 'ぷりん♪（ポケモンの仲間との勝負に歌声も弾んでいる）', pikachu: 'ピカピカ♪（ポケモンの仲間との再会にほっぺが光っている）' };
         var m2 = { charizard: 'グオオオ！（仲間でも全力だ、という咆哮だ）', lucario: 'ああ、仲間だからこそ全力でいく。それが礼儀だ', purin: 'ぷりーん！（全力の歌で応える気満々だ）', pikachu: 'ピッカチュウ！（全力勝負の合図だ）' };
         return [
-          { w: 'opp', t: pika ? 'ピカピカ！（同じポケモンの仲間に会えて嬉しそうだ！）' : 'ぷりーん♪（ポケモンの仲間を見つけてご機嫌な歌声だ）' },
+          { w: 'opp', t: o.o1 },
           { w: 'me', t: m1[meId] || '同じポケモンの仲間だね、全力でいこう！' },
-          { w: 'opp', t: pika ? 'ピッカー！（仲間だからこそ手加減なしだ、と構えた）' : 'ぷりぷりーん！（仲間でも歌は本気モードだ）' },
+          { w: 'opp', t: o.o2 },
           { w: 'me', t: m2[meId] || 'よーし、全力でいくよ！' }
         ];
       }
@@ -5131,7 +5198,10 @@
         fox: { o1: 'ぷよぷよか。未知の競技だが、作戦は立てられる', o2: '了解した。そのルールで戦おう', aO: 'ぷよ勝負、悪くない戦いだった。教官役に感謝する' },
         samus: { o1: 'ぷよぷよ…未登録の競技だ。ルールは把握した', o2: '了解。郷に入っては郷に従う、だな', aO: '…悪くない競技だった。記録しておく' },
         link: { o1: '……？（ぷよを不思議そうに見つめている）', o2: '……！（頷いてぷよを構えた）', aO: '……（ぷよ勝負を楽しんだようで、微笑んでいる）' },
-        bowser: { o1: 'ぷよぷよだと！？ワガハイをこんな可愛い競技に誘うとは！', o2: 'ガハハ！どんな競技でもワガハイが勝つわ！', aO: 'ガハハ！ぷよとやら、悪くないではないか！' }
+        bowser: { o1: 'ぷよぷよだと！？ワガハイをこんな可愛い競技に誘うとは！', o2: 'ガハハ！どんな競技でもワガハイが勝つわ！', aO: 'ガハハ！ぷよとやら、悪くないではないか！' },
+        charizard: { o1: 'グオ？（ぷよを不思議そうに見つめている）', o2: 'グオオオ！（やる気の咆哮だ）', aO: 'グオオ！（ぷよ勝負を楽しめたようだ）' },
+        lucario: { o1: 'ぷよぷよ…未知の競技だが、波導で読み切ってみせる', o2: '了解した。そのルールで戦おう', aO: 'ぷよ勝負、悪くない戦いだった。教官役に感謝する' },
+        mewtwo: { o1: 'ぷよぷよだと…？私をこんな競技に誘うとはな', o2: 'ふん、どんな競技でも最強は私だ。相手をしてやる', aO: '…悪くない競技だった。力だけが強さではない、ということか' }
       };
       function storyRelArle(oppId, phase) {
         var g = STORY_REL_ARLE_GUIDE[oppId];
@@ -5308,61 +5378,29 @@
         document.getElementById('storyTalkScreen').hidden = false;
         renderStoryTalk();
       }
-      /* 会話テキストのタイプライター表示 (本家風に1文字ずつ出す)。
-         表示中にタップすると全文を即時表示し、次のタップで送る */
-      var storyTypeTimer = null;
-      var storyTypeWatchdog = null;
-      var storyTypeRaf = 0;
+      /* 会話テキストの表示: 行が切り替わった瞬間に、全文をその場で
+         同期的にセットする。
+         以前はタイプライター演出 (全文を一度ほぼ空にしてから、
+         rAF + setInterval で1文字ずつ戻す方式) を使っていたが、
+         実機の WebView / Safari では rAF だけが発火してタイマーが
+         止まり、「名前欄は出るのに本文が空欄」のままになる不具合が
+         繰り返し起きた。保険のウォッチドッグもタイマーなので同じ
+         理由で止まり得る。そこで演出自体をやめ、本文は render 時に
+         全文をセットしたら以後どの処理も書き換えない方式に統一
+         した。これなら本文が空欄になる余地そのものが無い */
       var storyTypeEl = null;
       var storyTypeFull = '';
-      var storyTypeToken = 0;
-      var storyTypeRevealing = false;   // 文字送りの演出が終わっていない間 true
+      var storyTypeRevealing = false;   // 互換用に残す (常に false = 全文表示済み)
       function stopStoryTypewriter() {
-        if (storyTypeTimer) { clearInterval(storyTypeTimer); storyTypeTimer = null; }
-        if (storyTypeWatchdog) { clearTimeout(storyTypeWatchdog); storyTypeWatchdog = null; }
-        if (storyTypeRaf) { cancelAnimationFrame(storyTypeRaf); storyTypeRaf = 0; }
-        storyTypeToken++;
         storyTypeEl = null;
+        storyTypeFull = '';
         storyTypeRevealing = false;
       }
       function startStoryTypewriter(el, text) {
-        stopStoryTypewriter();
         storyTypeEl = el;
         storyTypeFull = text || '';
-        // 本文はまず全文をその場で表示する。本文の表示そのものを
-        // タイマーに依存させないので、WebView 等でタイマーが止まる
-        // 環境でも「名前欄だけ出て本文が空欄」にはならない
+        storyTypeRevealing = false;
         el.textContent = storyTypeFull;
-        if (!storyTypeFull) { storyTypeEl = null; return; }
-        storyTypeRevealing = true;
-        var token = storyTypeToken;
-        var shown = storyTypeFull.length;
-        // 文字送りの演出は次の描画フレームから始める。rAF が発火する
-        // までは全文が見えているので、演出が始まらなくても本文は読める
-        storyTypeRaf = requestAnimationFrame(function () {
-          storyTypeRaf = 0;
-          if (token !== storyTypeToken || storyTypeEl !== el) return;
-          shown = Math.min(2, storyTypeFull.length);
-          el.textContent = storyTypeFull.slice(0, shown);
-          storyTypeTimer = setInterval(function () {
-            shown += 2;
-            el.textContent = storyTypeFull.slice(0, shown);
-            if (shown >= storyTypeFull.length) {
-              el.textContent = storyTypeFull;
-              stopStoryTypewriter();
-            }
-          }, 16);
-        });
-        // ウォッチドッグ (保険): 演出の途中でタイマーが止まっても、
-        // 一定時間たてば強制的に全文を表示する
-        storyTypeWatchdog = setTimeout(function () {
-          storyTypeWatchdog = null;
-          if (token !== storyTypeToken) return;   // すでに別のセリフへ進んでいる
-          if (storyTypeEl === el && el.textContent !== storyTypeFull) {
-            el.textContent = storyTypeFull;
-            stopStoryTypewriter();
-          }
-        }, 700);
       }
       function renderStoryTalk() {
         var st = STORY_STAGES[storyRun.index];
@@ -5412,15 +5450,8 @@
       }
       function advanceStoryTalk() {
         if (!storyRun) return;
-        // 文字送りの演出が終わっていない間は、まず全文表示してから送る。
-        // 演出が止まっていても、タップで必ず全文が見えるようにする
-        // (セリフを飛ばして進むことはしない)
-        if (storyTypeEl && storyTypeRevealing) {
-          var el = storyTypeEl;
-          stopStoryTypewriter();
-          el.textContent = storyTypeFull;
-          return;
-        }
+        // 本文は表示時点で常に全文が出ているので、タップで
+        // そのまま次の行へ送る
         storyTalkStep++;
         sfxRotate();
         if (storyTalkStep >= storyLines.length) { stopStoryTypewriter(); startStoryBattle(); return; }
@@ -5460,12 +5491,6 @@
         startStoryTypewriter(document.getElementById('storyAfter'), ln.t);
       }
       function advanceStoryAfter() {
-        var el = document.getElementById('storyAfter');
-        if (storyTypeEl === el && storyTypeRevealing) {
-          stopStoryTypewriter();
-          el.textContent = storyTypeFull;
-          return;
-        }
         if (storyAfterStep < storyAfterLines.length - 1) {
           storyAfterStep++;
           sfxRotate();
@@ -5546,12 +5571,6 @@
         startStoryTypewriter(document.getElementById('storyEndingChar'), ln.t);
       }
       function advanceStoryEnding() {
-        var el = document.getElementById('storyEndingChar');
-        if (storyTypeEl === el && storyTypeRevealing) {
-          stopStoryTypewriter();
-          el.textContent = storyTypeFull;
-          return;
-        }
         if (storyEndingStep < storyEndingLines.length - 1) {
           storyEndingStep++;
           sfxRotate();
@@ -7509,9 +7528,7 @@
             document.getElementById('advImgMe').getAttribute('src') === currentChar().img &&
             document.getElementById('advImgOpp').getAttribute('src') === CHARACTERS[STORY_STAGES[0].char].img &&
             document.getElementById('storyTalkScreen').classList.contains('narr'));
-          advanceStoryTalk();   // ナレーションを全文表示
-          advanceStoryTalk();   // 相手の1行目へ進む
-          advanceStoryTalk();   // 相手の1行目を全文表示
+          advanceStoryTalk();   // 相手の1行目へ進む (本文は表示時点で全文が出ている)
           check('ストーリー: 相手のセリフ本文が会話ウィンドウに表示される',
             !document.getElementById('storyTalkText').hidden &&
             document.getElementById('storyTalkText').textContent === STORY_STAGES[0].talk[1].t &&
@@ -8273,6 +8290,35 @@
             });
           });
           check('会話: 全15キャラ×12ステージの全セリフが空でなく解決できる', allLinesOk);
+          check('会話: 全キャラの第一声への返事 (ME_TALK[0]) が実文で、待機セリフに落ちない',
+            CHAR_ORDER.every(function (id) {
+              return typeof STORY_ME_TALK[id][0] === 'string' && STORY_ME_TALK[id][0].length > 0 &&
+                STORY_ME_TALK[id][0] !== CHARACTERS[id].standby;
+            }));
+          check('会話: 全キャラ×全ステージで関係性ブロック (talk/after) が必ず差し込まれる',
+            CHAR_ORDER.every(function (meId) {
+              return STORY_STAGES.every(function (st) {
+                var tb = storyRelationRaw(meId, st.char, 'talk', false);
+                var ab = storyRelationRaw(meId, st.char, 'after', false);
+                var rb = storyRelationRaw(meId, st.char, 'talk', true);
+                return !!(tb && tb.length && ab && ab.length && rb && rb.length);
+              });
+            }));
+          check('会話: ポケモン相手の関係性セリフが相手本人の声になっている',
+            CHAR_ORDER.every(function (meId) {
+              return STORY_STAGES.every(function (st) {
+                if (!POKEMON_CHARS[st.char]) return true;
+                var blocks = [storyRelationRaw(meId, st.char, 'talk', false), storyRelationRaw(meId, st.char, 'after', false)];
+                return blocks.every(function (bl) {
+                  return (bl || []).every(function (ln) {
+                    if (ln.w !== 'opp') return true;
+                    if (st.char !== 'purin' && /^ぷり/.test(ln.t)) return false;
+                    if (st.char !== 'pikachu' && /^ピカ/.test(ln.t)) return false;
+                    return true;
+                  });
+                });
+              });
+            }));
           selectedChar = savedChar;
           storyProgress = savedProgress;
         } catch (e) {
