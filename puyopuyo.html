@@ -302,6 +302,15 @@
         overflow-y: auto;
       }
       .overlay[hidden] { display: none; }
+      /* 版表示: タイトル画面の右下隅に小さく出す。書き出した単体HTMLが
+         どの版かを目視で判別するためのもの。以後のビルドでもこの位置・
+         形式のまま、文字列だけを更新すること */
+      .ver-tag {
+        position: absolute; right: 10px; bottom: 8px;
+        font-size: .62rem; letter-spacing: .05em;
+        color: rgba(255, 255, 255, .45);
+        pointer-events: none; user-select: none;
+      }
       .overlay > * { max-width: 100%; min-width: 0; }
       /* 対戦文脈の結果・選択・会話画面は盤面枠に閉じ込めない。
          対戦レイアウトではプレイヤー盤面が低く (スマホで約340px)、
@@ -1291,6 +1300,8 @@
                     </div>
                   </div>
                   <button class="big-btn" id="toCharBtn">キャラクターをえらぶ</button>
+                  <!-- 版表示 (ビルドごとにこの文字列だけを更新する) -->
+                  <div class="ver-tag" aria-hidden="true">ver 20251205-9</div>
                 </div>
                 <div class="overlay" id="charScreen" hidden>
                   <div class="char-scroll">
