@@ -5386,8 +5386,10 @@
          止まり、「名前欄は出るのに本文が空欄」のままになる不具合が
          繰り返し起きた。保険のウォッチドッグもタイマーなので同じ
          理由で止まり得る。そこで演出自体をやめ、本文は render 時に
-         全文をセットしたら以後どの処理も書き換えない方式に統一
-         した。これなら本文が空欄になる余地そのものが無い */
+         全文をセットする方式に統一した。さらに単体HTML版でだけ
+         本文が空欄になる報告が続いたため、セット直後の読み戻し
+         検証と、表示中の継続的な復元 (下記 storyTypeReassert) で
+         多重に守る */
       var storyTypeEl = null;
       var storyTypeFull = '';
       var storyTypeRevealing = false;   // 互換用に残す (常に false = 全文表示済み)
@@ -5396,12 +5398,58 @@
         storyTypeFull = '';
         storyTypeRevealing = false;
       }
+      function storyTypeWrite(el, text) {
+        el.textContent = text;
+        if (el.textContent !== text && text) {
+          // textContent で入らない環境向けの代替経路
+          try { el.innerText = text; } catch (e) { /* noop */ }
+        }
+        if (el.textContent !== text && text) {
+          while (el.firstChild) el.removeChild(el.firstChild);
+          el.appendChild(document.createTextNode(text));
+        }
+      }
       function startStoryTypewriter(el, text) {
         storyTypeEl = el;
         storyTypeFull = text || '';
         storyTypeRevealing = false;
-        el.textContent = storyTypeFull;
+        storyTypeWrite(el, storyTypeFull);
+        storyTypeGuardStart();
       }
+      /* 表示中の行の本文が消えていたら復元する。
+         単体HTML版では、スペース版では出るのに本文だけ空欄に
+         なる報告が続いた (コードは両版で同一)。環境側で本文が
+         消える/描画されない経路が残っているとみて、会話表示中は
+         rAF ループ (ゲーム本体の描画にも使うため、この画面が
+         動く環境では必ず回る) で毎フレーム点検して復元し、
+         タイマーと画面復帰イベントでも同じ復元をかける。
+         意図的な消去は必ず stopStoryTypewriter() 経由で、
+         その場合は storyTypeEl が null になるので競合しない */
+      function storyTypeReassert() {
+        if (!storyTypeEl || !storyTypeFull) return;
+        if (storyTypeEl.textContent !== storyTypeFull) {
+          storyTypeWrite(storyTypeEl, storyTypeFull);
+        }
+      }
+      var storyTypeGuardRunning = false;
+      function storyTypeGuardLoop() {
+        if (!storyTypeEl) { storyTypeGuardRunning = false; return; }
+        storyTypeReassert();
+        requestAnimationFrame(storyTypeGuardLoop);
+      }
+      function storyTypeGuardStart() {
+        if (storyTypeGuardRunning) return;
+        storyTypeGuardRunning = true;
+        requestAnimationFrame(storyTypeGuardLoop);
+      }
+      setInterval(storyTypeReassert, 500);
+      window.addEventListener('pageshow', storyTypeReassert);
+      window.addEventListener('focus', storyTypeReassert);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) storyTypeReassert();
+      });
+      window.addEventListener('resize', storyTypeReassert);
+      window.addEventListener('orientationchange', storyTypeReassert);
       function renderStoryTalk() {
         var st = STORY_STAGES[storyRun.index];
         var oc = CHARACTERS[st.char];
@@ -5450,6 +5498,7 @@
       }
       function advanceStoryTalk() {
         if (!storyRun) return;
+        storyTypeReassert();
         // 本文は表示時点で常に全文が出ているので、タップで
         // そのまま次の行へ送る
         storyTalkStep++;
@@ -5491,6 +5540,7 @@
         startStoryTypewriter(document.getElementById('storyAfter'), ln.t);
       }
       function advanceStoryAfter() {
+        storyTypeReassert();
         if (storyAfterStep < storyAfterLines.length - 1) {
           storyAfterStep++;
           sfxRotate();
@@ -5571,6 +5621,7 @@
         startStoryTypewriter(document.getElementById('storyEndingChar'), ln.t);
       }
       function advanceStoryEnding() {
+        storyTypeReassert();
         if (storyEndingStep < storyEndingLines.length - 1) {
           storyEndingStep++;
           sfxRotate();
@@ -5612,6 +5663,10 @@
         ensureAudio();
         advanceStoryTalk();
       });
+      /* タップした瞬間 (送り処理の前) にも本文を復元する */
+      document.getElementById('storyTalkScreen').addEventListener('pointerdown', storyTypeReassert);
+      document.getElementById('storyAfterBox').addEventListener('pointerdown', storyTypeReassert);
+      document.getElementById('storyEndingBox').addEventListener('pointerdown', storyTypeReassert);
       document.getElementById('storyTalkSkipBtn').addEventListener('click', function (ev) {
         ev.stopPropagation();
         ensureAudio();
@@ -7533,6 +7588,12 @@
             !document.getElementById('storyTalkText').hidden &&
             document.getElementById('storyTalkText').textContent === STORY_STAGES[0].talk[1].t &&
             document.getElementById('storyTalkName').textContent === CHARACTERS[STORY_STAGES[0].char].name);
+          // 単体HTML版の空欄対策: 本文が何らかの理由で消えても、
+          // タップ直前の復元で全文に戻ること
+          document.getElementById('storyTalkText').textContent = '';
+          document.getElementById('storyTalkScreen').dispatchEvent(new Event('pointerdown'));
+          check('ストーリー: 本文が消えてもタップで復元される (空欄自己修復)',
+            document.getElementById('storyTalkText').textContent === STORY_STAGES[0].talk[1].t);
           var guard = 0;
           while (!document.getElementById('storyTalkScreen').hidden && guard++ < 40) advanceStoryTalk();
           check('ストーリー: 会話を送ると対戦が始まる (相手ドナルド・よわい・通常ルール)',
